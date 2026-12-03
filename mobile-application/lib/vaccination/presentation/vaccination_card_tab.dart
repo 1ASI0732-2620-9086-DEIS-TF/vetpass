@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../experimentation/domain/next_dose.dart';
 import '../../shared/i18n/app_strings.dart';
 import '../../shared/presentation/formato.dart';
 import '../../shared/presentation/status_chip.dart';
@@ -8,17 +9,26 @@ import '../domain/vaccination_card.dart';
 /// Cartilla de vacunación de una mascota (US12-E1). Hereda la estructura
 /// tabular del documento en papel: cada dosis es una fila con su fecha, su
 /// lote y su estado.
+///
+/// En la condición experimental de EXP02, la próxima dosis dice además
+/// cuántos días faltan o hace cuántos venció (US20).
 class VaccinationCardTab extends StatelessWidget {
   const VaccinationCardTab({
     super.key,
     required this.card,
     required this.texts,
     required this.clinic,
+    this.showsCountdown = false,
+    this.today,
   });
 
   final VaccinationCard card;
   final AppStrings texts;
   final String? clinic;
+  final bool showsCountdown;
+
+  /// Fecha de referencia de la cuenta regresiva; por omisión, la del teléfono.
+  final DateTime? today;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +50,7 @@ class VaccinationCardTab extends StatelessWidget {
                       ? texts.nothingPending
                       : '${texts.nextDose}: '
                           '${texts.doseLabel(next.vaccineName, next.sequenceNumber, next.isBooster)} · '
+                          '${showsCountdown ? '${texts.countdown(daysUntil(next.expectedDate, today ?? DateTime.now()))} · ' : ''}'
                           '${formatDate(next.expectedDate, isEnglish: texts.isEnglish)}',
                   style: Theme.of(context)
                       .textTheme

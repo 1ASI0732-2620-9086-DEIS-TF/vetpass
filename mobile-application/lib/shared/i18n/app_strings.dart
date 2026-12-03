@@ -53,6 +53,26 @@ class AppStrings {
   String issuedRecord(String clinic) => _(
       'Registro emitido por $clinic.', 'Record issued by $clinic.');
 
+  /// Cuenta regresiva de la próxima dosis (US20, condición experimental de EXP02).
+  String countdown(int days) => switch (days) {
+        0 => _('hoy', 'today'),
+        1 => _('mañana', 'tomorrow'),
+        -1 => _('vencida hace 1 día', 'overdue by 1 day'),
+        < 0 => _('vencida hace ${-days} días', 'overdue by ${-days} days'),
+        _ => _('en $days días', 'in $days days'),
+      };
+
+  // Pregunta de EXP02 (US21)
+  String nextDoseQuestion(String pet) => _(
+      '¿Cuándo le toca la próxima vacuna a $pet?', 'When is $pet’s next vaccine due?');
+  String get nextDoseQuestionNote => _(
+      'Una sola pregunta para saber si la cartilla se entiende. No se volverá a mostrar.',
+      'A single question to learn whether the card is clear. It will not be shown again.');
+  String get thisWeek => _('Ya venció o vence esta semana', 'It is overdue or due this week');
+  String get thisMonth => _('En las próximas semanas, este mes', 'In the coming weeks, this month');
+  String get later => _('En más de un mes', 'In more than a month');
+  String get skip => _('Omitir', 'Skip');
+
   // Historial
   String get noVisits => _(
       'Todavía no hay atenciones registradas.', 'No visits have been recorded yet.');

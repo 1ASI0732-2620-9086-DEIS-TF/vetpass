@@ -6,6 +6,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Npgsql;
+using VetPass.API.Experimentation.Application.Internal.CommandServices;
+using VetPass.API.Experimentation.Domain.Repositories;
+using VetPass.API.Experimentation.Domain.Services;
+using VetPass.API.Experimentation.Infrastructure.Configuration;
+using VetPass.API.Experimentation.Infrastructure.Persistence.EFC.Repositories;
+using VetPass.API.Experimentation.Infrastructure.Retention;
 using VetPass.API.IAM.Application.Internal.CommandServices;
 using VetPass.API.IAM.Application.Internal.QueryServices;
 using VetPass.API.IAM.Domain.Repositories;
@@ -123,6 +129,9 @@ builder.Services.AddScoped<IVaccinationCardRepository, VaccinationCardRepository
 builder.Services.AddScoped<IVaccineCatalogRepository, VaccineCatalogRepository>();
 builder.Services.AddScoped<IVaccinationScheduleProvider, VaccinationScheduleProvider>();
 builder.Services.AddScoped<IVisitRepository, VisitRepository>();
+builder.Services.AddScoped<IUsageEventRepository, UsageEventRepository>();
+builder.Services.AddScoped<IExperimentAssignmentRepository, ExperimentAssignmentRepository>();
+builder.Services.AddSingleton<IExperimentSchedule, ConfiguredExperimentSchedule>();
 
 builder.Services.AddScoped<AuthenticationCommandService>();
 builder.Services.AddScoped<UserProfileQueryService>();
@@ -132,6 +141,8 @@ builder.Services.AddScoped<VaccinationCommandService>();
 builder.Services.AddScoped<VaccinationQueryService>();
 builder.Services.AddScoped<MedicalRecordsCommandService>();
 builder.Services.AddScoped<MedicalRecordsQueryService>();
+builder.Services.AddScoped<ExperimentationCommandService>();
+builder.Services.AddHostedService<EventRetentionService>();
 builder.Services.AddScoped<DemoDataSeeder>();
 
 // ------------------------------------------------------------------- interfaz

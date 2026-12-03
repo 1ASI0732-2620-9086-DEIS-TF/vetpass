@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using VetPass.API.Experimentation.Domain.Services;
 using VetPass.API.IAM.Domain.Model.Aggregates;
 using VetPass.API.Shared.Domain.Exceptions;
 using VetPass.API.Vaccination.Domain.Services;
@@ -27,7 +28,7 @@ public class DomainExceptionHandler(ILogger<DomainExceptionHandler> logger) : IE
         {
             InvalidCredentialsException => StatusCodes.Status401Unauthorized,
             ForbiddenOperationException => StatusCodes.Status403Forbidden,
-            ResourceNotFoundException => StatusCodes.Status404NotFound,
+            ResourceNotFoundException or UnknownExperimentException => StatusCodes.Status404NotFound,
             DomainConflictException => StatusCodes.Status409Conflict,
             DomainRuleViolationException => StatusCodes.Status422UnprocessableEntity,
             InvalidDomainDataException => StatusCodes.Status400BadRequest,

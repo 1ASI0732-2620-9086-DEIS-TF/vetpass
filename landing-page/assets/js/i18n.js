@@ -19,6 +19,8 @@ window.VetPassI18n = (() => {
 
     'hero.badge': 'Dogs and cats',
     'hero.titulo': 'The vaccination card that never gets lost',
+    // Título de la condición experimental de EXP05 (experiment.js).
+    'hero.tituloClinicas': 'Every patient’s history in seconds, without digging through notebooks',
     'hero.lead': 'VetPass digitises the vaccination card and the veterinary record of your patients. Your clinic registers them from the web; the owner checks them on their phone.',
     'hero.ctaPrimario': 'Request a demo',
     'hero.ctaSecundario': 'See how it works',
@@ -169,7 +171,7 @@ window.VetPassI18n = (() => {
     'legal.p2p': 'Who accesses the information',
     'legal.p2r': 'The staff of the clinic that registered the patient and the owner of the pet, each with their corresponding permissions. Clinical information is not shared with third parties.',
     'legal.p3p': 'Usage measurement',
-    'legal.p3r': 'The site and the web application count visits and measure loading times with Vercel Web Analytics and Speed Insights. The measurement is aggregated, uses no cookies and stores no data that identifies visitors.',
+    'legal.p3r': 'The site and the web application count visits and measure loading times with Vercel Web Analytics and Speed Insights. In addition, VetPass records some uses of the product in its own database —for instance, a click on “Request a demo”— to compare versions of a screen. To do so, it keeps a random identifier and the version shown in the browser. None of these measurements uses cookies or stores names, email addresses or other data that identify visitors, and the records are deleted after 12 months.',
     'legal.inicio': 'Home'
   };
 

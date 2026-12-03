@@ -70,6 +70,9 @@ public class ConfigurationTests(ApiFixture fixture) : ApiTest(fixture)
     {
         var document = await Api.CreateClient().GetFromJsonAsync<JsonElement>("/swagger/v1/swagger.json", cancellationToken: Ct);
 
-        document.GetProperty("paths").EnumerateObject().Count().ShouldBe(17);
+        var paths = document.GetProperty("paths").EnumerateObject().Select(path => path.Name).ToList();
+        paths.Count.ShouldBe(19);
+        paths.ShouldContain("/api/v1/events");
+        paths.ShouldContain("/api/v1/experiments/{key}/assignment");
     }
 }

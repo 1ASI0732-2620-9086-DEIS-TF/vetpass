@@ -58,6 +58,8 @@ public sealed class VetPassApiFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("Supabase__AnonKey", "test-anon-key");
         Environment.SetEnvironmentVariable("Supabase__ServiceRoleKey", "test-service-role-key");
         Environment.SetEnvironmentVariable("Cors__AllowedOrigins", AllowedOrigin);
+        // EXP02 se abre junto con EXP01 para verificar que no se solapan (TS06-E3).
+        Environment.SetEnvironmentVariable("Experimentation__AssigningExperiments", "EXP01,EXP02,EXP03");
 
         _ = Server;
 

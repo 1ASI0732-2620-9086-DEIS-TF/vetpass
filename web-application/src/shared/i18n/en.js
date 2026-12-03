@@ -163,7 +163,42 @@ export default {
     remove: 'Remove medication',
     prescriptionNotice: 'The prescription will be attached to this visit and visible to {owner} in their mobile application.',
     save: 'Save visit',
-    saved: 'Visit recorded in the history of {name}.'
+    saved: 'Visit recorded in the history of {name}.',
+    templatesTitle: 'Frequent reasons',
+    templatesHint: 'Choose one to fill in the reason and a suggested structure. You can edit everything before saving.',
+    // EXP03 templates (US22): «___» marks what the veterinarian fills in.
+    templates: {
+      annualCheckup: {
+        label: 'Annual check-up',
+        reason: 'Annual check-up',
+        diagnosis: 'Healthy patient. Body condition ___/9. No relevant findings on physical examination.',
+        treatment: 'Keep the usual diet and activity. Next check-up in 12 months.'
+      },
+      vaccination: {
+        label: 'Vaccination',
+        reason: 'Vaccination',
+        diagnosis: 'Patient fit for vaccination: temperature ___ °C and normal physical examination.',
+        treatment: 'The dose on the card is applied. Watch for lethargy or swelling at the injection site for 24 hours.'
+      },
+      deworming: {
+        label: 'Deworming',
+        reason: 'Deworming',
+        diagnosis: 'Routine parasite control. No clinical signs of parasitosis.',
+        treatment: 'Antiparasitic ___ according to weight. Repeat in ___ days.'
+      },
+      weightCheck: {
+        label: 'Weight check',
+        reason: 'Weight check',
+        diagnosis: 'Weight ___ kg. Body condition ___/9.',
+        treatment: 'Adjust the daily ration to ___ g. Next weight check in ___ weeks.'
+      },
+      dermatology: {
+        label: 'Dermatology',
+        reason: 'Dermatology consultation',
+        diagnosis: 'Lesions on ___. Presumptive diagnosis: ___.',
+        treatment: 'Topical treatment: ___. Check-up in ___ days.'
+      }
+    }
   },
 
   clients: {
@@ -193,7 +228,20 @@ export default {
     resetNote: 'A new temporary password will be generated for {name} and the current one will stop working. On signing in, the app will ask them to choose their own.',
     resetConfirm: 'Reset password',
     resetDone: 'Password reset for {name}',
-    privacy: 'VetPass neither stores nor shows client passwords: they can only be replaced with a temporary one.'
+    privacy: 'VetPass neither stores nor shows client passwords: they can only be replaced with a temporary one.',
+    printInvitation: 'Print invitation',
+    invitationNote: 'Hand over the printed invitation too: it carries the download QR code and the user, not the password.'
+  },
+
+  // Printed invitation for the owner (US19).
+  invitation: {
+    title: '{name}, your pet now has its digital vaccination card',
+    lead: '{clinic} records its vaccines and visits in VetPass. Check them from your phone.',
+    qrAlt: 'QR code to download the VetPass application',
+    download: 'Scan the code with your Android phone and download the application.',
+    user: 'Sign in with your user:',
+    password: 'Use the temporary password the clinic gave you. The application will ask you to choose your own.',
+    footer: 'This card does not contain your password. If you forget it, the clinic can give you a new one.'
   },
 
   status: {

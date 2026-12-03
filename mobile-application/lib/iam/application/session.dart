@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../experimentation/application/owner_experiments.dart';
+import '../../experimentation/application/usage_tracker.dart';
 import '../../shared/infrastructure/api_client.dart';
 
 /// Perfil del dueño de la mascota tal como lo devuelve la API.
@@ -59,13 +61,22 @@ class User {
 /// Sesión del dueño. La aplicación solo consulta: el rol que la API concede a
 /// esta cuenta no permite registrar información clínica (US05-E1).
 class Session extends ChangeNotifier {
-  Session(this._api) {
+  Session(this._api)
+      : usage = UsageTracker(_api),
+        experiments = OwnerExperiments(_api) {
     _api.renewSession = _renew;
   }
 
   static const _key = 'vetpass.sesion';
 
   final ApiClient _api;
+
+  /// Medición del uso (US24) y experimentos del dueño (EXP02). Viven con la
+  /// sesión porque la API atribuye cada evento y cada condición al dueño que
+  /// la tiene abierta.
+  final UsageTracker usage;
+  final OwnerExperiments experiments;
+
   String? _token;
   String? _refresh;
   User? _user;
@@ -171,6 +182,8 @@ class Session extends ChangeNotifier {
     _refresh = null;
     _user = null;
     _api.token = null;
+    experiments.reset();
+    await usage.clear();
     final preferences = await SharedPreferences.getInstance();
     await preferences.remove(_key);
     notifyListeners();

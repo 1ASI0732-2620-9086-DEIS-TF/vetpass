@@ -6,8 +6,12 @@
  *
  * Una receta sin medicamentos no puede emitirse (US15-E2): si no se agrega
  * ninguno, la atención se guarda sin receta.
+ *
+ * El formulario participa en EXP03: en la condición experimental ofrece las
+ * plantillas de motivos frecuentes (US22), y en ambas condiciones mide cuánto
+ * tarda el registro, desde que se abre hasta que se guarda (DBM05).
  */
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useToast } from 'primevue/usetoast';
@@ -21,12 +25,18 @@ import Message from 'primevue/message';
 import { patientsApi } from '../../patients/infrastructure/patients.api';
 import { medicalRecordsApi } from '../infrastructure/medical-records.api';
 import { problemOf } from '../../shared/infrastructure/http';
+import { useAuthStore } from '../../iam/application/auth.store';
+import {
+  EXPERIMENTS, TREATMENT, alternatingCondition, conditionOf, track
+} from '../../experimentation/application/experiments';
+import { VISIT_TEMPLATES, countVisitSaved, secondsBetween, visitsSaved } from '../application/visit-templates';
 
 const props = defineProps({ petId: { type: String, required: true } });
 
 const { t } = useI18n();
 const router = useRouter();
 const toast = useToast();
+const auth = useAuthStore();
 
 const patient = ref(null);
 const saving = ref(false);
@@ -42,6 +52,24 @@ const visit = ref({
 });
 
 const prescription = ref([]);
+
+// EXP03: condición de este registro, o null si el usuario no participa.
+const openedAt = Date.now();
+const condition = ref(null);
+const showsTemplates = computed(() => condition.value === TREATMENT);
+
+onMounted(async () => {
+  const first = await conditionOf(EXPERIMENTS.visitTemplates);
+  condition.value = alternatingCondition(first, visitsSaved(auth.user?.id));
+  track('visit_form_opened', { variant: condition.value });
+});
+
+/** Completa el motivo y la estructura sugerida; todo sigue siendo editable (US22-E2). */
+function applyTemplate(key) {
+  visit.value.reason = t(`visit.templates.${key}.reason`);
+  visit.value.diagnosis = t(`visit.templates.${key}.diagnosis`);
+  visit.value.treatment = t(`visit.templates.${key}.treatment`);
+}
 
 const breadcrumb = computed(() => [
   { label: t('patients.title'), route: { name: 'patients' } },
@@ -88,6 +116,13 @@ async function save() {
       prescription: complete.length ? complete : null
     });
 
+    track('visit_saved', {
+      durationSeconds: secondsBetween(openedAt, Date.now()),
+      variant: condition.value,
+      hasPrescription: complete.length > 0
+    });
+    if (condition.value) countVisitSaved(auth.user?.id);
+
     toast.add({
       severity: 'success',
       summary: t('visit.saved', { name: patient.value.name }),
@@ -124,6 +159,24 @@ async function save() {
     </header>
 
     <form @submit.prevent="save">
+      <section v-if="showsTemplates" class="vp-card" :aria-label="t('visit.templatesTitle')">
+        <div class="vp-card__body">
+          <h3>{{ t('visit.templatesTitle') }}</h3>
+          <p class="vp-caption vp-muted">{{ t('visit.templatesHint') }}</p>
+          <div class="templates">
+            <Button
+              v-for="key in VISIT_TEMPLATES"
+              :key="key"
+              type="button"
+              :label="t(`visit.templates.${key}.label`)"
+              size="small"
+              outlined
+              @click="applyTemplate(key)"
+            />
+          </div>
+        </div>
+      </section>
+
       <section class="vp-card">
         <div class="vp-card__body vp-form-grid">
           <div class="vp-form-grid vp-form-grid--2">
@@ -246,6 +299,7 @@ h3 { margin-bottom: var(--vp-space-3); }
 .prescription td { padding: 4px 8px 4px 0; vertical-align: top; }
 .prescription td:last-child { width: 48px; padding-right: 0; }
 .notice { margin-top: var(--vp-space-2); }
+.templates { display: flex; flex-wrap: wrap; gap: var(--vp-space-2); margin-top: var(--vp-space-2); }
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;

@@ -26,7 +26,7 @@ public class ExperimentMetricsTests(ApiFixture fixture) : ApiTest(fixture)
         return file.Split("-- @metrica ", StringSplitOptions.RemoveEmptyEntries)
             .Skip(1)
             .ToDictionary(block => block[..block.IndexOf('\n', StringComparison.Ordinal)].Trim(),
-                block => block
+                block => block[(block.IndexOf('\n', StringComparison.Ordinal) + 1)..]
                     .Replace("timestamptz '2026-12-03'", "timestamptz '2026-01-01'", StringComparison.Ordinal)
                     .Replace("now()", "timestamptz '2026-06-01'", StringComparison.Ordinal));
     }

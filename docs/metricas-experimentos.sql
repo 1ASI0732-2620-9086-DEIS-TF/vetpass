@@ -12,8 +12,9 @@
 -- (sección 8.2.5): con α = 0,05 bilateral, |z| > 1,96 rechaza la hipótesis nula.
 -- La prueba pareada de EXP03 devuelve el estadístico t de la diferencia media.
 --
--- Cada bloque empieza con «-- @metrica <ID>»: las pruebas de integración de la
--- API ejecutan cada uno contra datos conocidos y verifican su resultado.
+-- Cada bloque empieza con una línea «@metrica» y el identificador de la métrica:
+-- las pruebas de integración de la API ejecutan cada uno contra datos conocidos
+-- y verifican su resultado.
 -- =============================================================================
 
 

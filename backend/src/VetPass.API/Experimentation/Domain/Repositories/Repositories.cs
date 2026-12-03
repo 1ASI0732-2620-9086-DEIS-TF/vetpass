@@ -9,6 +9,9 @@ public interface IUsageEventRepository
     Task<bool> ExistsAsync(string name, Pseudonym subject, CancellationToken cancellationToken = default);
 
     Task AddAsync(UsageEvent usageEvent, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes the events received before the cutoff and returns how many.</summary>
+    Task<int> DeleteReceivedBeforeAsync(DateTime cutoff, CancellationToken cancellationToken = default);
 }
 
 public interface IExperimentAssignmentRepository

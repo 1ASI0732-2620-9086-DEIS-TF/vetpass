@@ -1,5 +1,8 @@
 using System.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using VetPass.API.Experimentation.Application.Internal.CommandServices;
+using VetPass.API.Experimentation.Domain.Services;
 using VetPass.API.Experimentation.Domain.Model.Aggregates;
 using VetPass.API.Experimentation.Domain.Model.ValueObjects;
 
@@ -161,6 +164,28 @@ public class ExperimentationTests(ApiFixture fixture) : ApiTest(fixture)
         var stored = 0;
         await Api.WithDatabaseAsync(async db => stored = await db.ExperimentAssignments.CountAsync(Ct));
         stored.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task EventsOlderThanTwelveMonths_AreDeleted()
+    {
+        var owner = Pseudonym.ForOwner(Guid.NewGuid());
+        var now = VetPassApiFactory.Now.UtcDateTime;
+        await Api.WithDatabaseAsync(async db =>
+        {
+            db.UsageEvents.Add(new UsageEvent(TrackingPlan.Find("app_opened"), Product.Mobile, owner, null, null,
+                null, now.AddDays(-366)));
+            db.UsageEvents.Add(new UsageEvent(TrackingPlan.Find("app_opened"), Product.Mobile, owner, null, null,
+                null, now.AddDays(-300)));
+            await db.SaveChangesAsync(Ct);
+        });
+
+        using var scope = Api.Services.CreateScope();
+        var deleted = await scope.ServiceProvider.GetRequiredService<ExperimentationCommandService>()
+            .PurgeExpiredEventsAsync(Ct);
+
+        deleted.ShouldBe(1);
+        (await EventsAsync("app_opened")).ShouldHaveSingleItem().ReceivedAt.ShouldBe(now.AddDays(-300));
     }
 
     [Fact]

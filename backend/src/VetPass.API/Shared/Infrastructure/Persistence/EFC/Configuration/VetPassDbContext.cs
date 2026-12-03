@@ -261,6 +261,8 @@ public class VetPassDbContext(DbContextOptions<VetPassDbContext> options) : DbCo
             // Las métricas se calculan por evento y período, y por persona.
             usageEvent.HasIndex(e => new { e.Name, e.OccurredAt });
             usageEvent.HasIndex(e => new { e.Name, e.Subject });
+            // El borrado a los 12 meses recorre los eventos por fecha de recepción.
+            usageEvent.HasIndex(e => e.ReceivedAt);
         });
 
         builder.Entity<ExperimentAssignment>(assignment =>

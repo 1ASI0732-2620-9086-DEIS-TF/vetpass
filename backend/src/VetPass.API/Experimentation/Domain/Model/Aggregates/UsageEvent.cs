@@ -19,6 +19,9 @@ public class UsageEvent
     /// </summary>
     public static readonly TimeSpan MaximumDelay = TimeSpan.FromDays(7);
 
+    /// <summary>How long an event is kept (section 8.2.8): twelve months.</summary>
+    public static readonly TimeSpan Retention = TimeSpan.FromDays(365);
+
     /// <summary>Difference tolerated between the clock of a device and the one of the API.</summary>
     public static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(5);
 

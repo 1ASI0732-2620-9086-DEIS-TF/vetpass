@@ -156,6 +156,9 @@ public class ExperimentationCommandServiceTests
             Items.Add(usageEvent);
             return Task.CompletedTask;
         }
+
+        public Task<int> DeleteReceivedBeforeAsync(DateTime cutoff, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Items.RemoveAll(e => e.ReceivedAt < cutoff));
     }
 
     private sealed class InMemoryAssignments : IExperimentAssignmentRepository

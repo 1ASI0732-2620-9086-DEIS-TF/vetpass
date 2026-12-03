@@ -28,6 +28,10 @@ public class ExperimentationCommandService(
         await unitOfWork.CompleteAsync(cancellationToken);
     }
 
+    /// <summary>Deletes the events older than the retention period (section 8.2.8).</summary>
+    public Task<int> PurgeExpiredEventsAsync(CancellationToken cancellationToken = default) =>
+        events.DeleteReceivedBeforeAsync(Now - UsageEvent.Retention, cancellationToken);
+
     /// <summary>
     /// The condition of the subject in the experiment, or none when the subject
     /// does not take part in it (TS06).

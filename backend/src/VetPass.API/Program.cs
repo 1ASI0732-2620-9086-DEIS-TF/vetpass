@@ -11,6 +11,7 @@ using VetPass.API.Experimentation.Domain.Repositories;
 using VetPass.API.Experimentation.Domain.Services;
 using VetPass.API.Experimentation.Infrastructure.Configuration;
 using VetPass.API.Experimentation.Infrastructure.Persistence.EFC.Repositories;
+using VetPass.API.Experimentation.Infrastructure.Retention;
 using VetPass.API.IAM.Application.Internal.CommandServices;
 using VetPass.API.IAM.Application.Internal.QueryServices;
 using VetPass.API.IAM.Domain.Repositories;
@@ -141,6 +142,7 @@ builder.Services.AddScoped<VaccinationQueryService>();
 builder.Services.AddScoped<MedicalRecordsCommandService>();
 builder.Services.AddScoped<MedicalRecordsQueryService>();
 builder.Services.AddScoped<ExperimentationCommandService>();
+builder.Services.AddHostedService<EventRetentionService>();
 builder.Services.AddScoped<DemoDataSeeder>();
 
 // ------------------------------------------------------------------- interfaz

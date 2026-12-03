@@ -104,6 +104,8 @@ namespace VetPass.API.Shared.Infrastructure.Persistence.EFC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ReceivedAt");
+
                     b.HasIndex("Name", "OccurredAt");
 
                     b.HasIndex("Name", "Subject");

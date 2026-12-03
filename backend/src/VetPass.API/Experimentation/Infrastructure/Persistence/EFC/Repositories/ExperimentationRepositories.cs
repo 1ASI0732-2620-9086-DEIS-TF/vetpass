@@ -13,6 +13,9 @@ public class UsageEventRepository(VetPassDbContext context)
     public async Task<bool> ExistsAsync(string name, Pseudonym subject,
         CancellationToken cancellationToken = default) =>
         await Context.UsageEvents.AnyAsync(e => e.Name == name && e.Subject == subject, cancellationToken);
+
+    public async Task<int> DeleteReceivedBeforeAsync(DateTime cutoff, CancellationToken cancellationToken = default) =>
+        await Context.UsageEvents.Where(e => e.ReceivedAt < cutoff).ExecuteDeleteAsync(cancellationToken);
 }
 
 public class ExperimentAssignmentRepository(VetPassDbContext context)

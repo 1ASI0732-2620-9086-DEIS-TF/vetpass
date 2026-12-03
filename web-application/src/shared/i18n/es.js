@@ -162,7 +162,42 @@ export default {
     remove: 'Quitar medicamento',
     prescriptionNotice: 'La receta quedará asociada a esta atención y visible para {owner} en su aplicación móvil.',
     save: 'Guardar atención',
-    saved: 'Atención registrada en el historial de {name}.'
+    saved: 'Atención registrada en el historial de {name}.',
+    templatesTitle: 'Motivos frecuentes',
+    templatesHint: 'Elige uno para completar el motivo y una estructura sugerida. Puedes editar todo antes de guardar.',
+    // Plantillas de EXP03 (US22): «___» marca lo que el veterinario completa.
+    templates: {
+      annualCheckup: {
+        label: 'Control anual',
+        reason: 'Control anual',
+        diagnosis: 'Paciente sano. Condición corporal ___/9. Sin hallazgos relevantes en el examen físico.',
+        treatment: 'Mantener alimentación y actividad habituales. Próximo control en 12 meses.'
+      },
+      vaccination: {
+        label: 'Vacunación',
+        reason: 'Vacunación',
+        diagnosis: 'Paciente apto para vacunación: temperatura ___ °C y examen físico normal.',
+        treatment: 'Se aplica la dosis de la cartilla. Observar 24 horas por decaimiento o hinchazón en el sitio de aplicación.'
+      },
+      deworming: {
+        label: 'Desparasitación',
+        reason: 'Desparasitación',
+        diagnosis: 'Control antiparasitario de rutina. Sin signos clínicos de parasitosis.',
+        treatment: 'Antiparasitario ___ según peso. Repetir en ___ días.'
+      },
+      weightCheck: {
+        label: 'Control de peso',
+        reason: 'Control de peso',
+        diagnosis: 'Peso ___ kg. Condición corporal ___/9.',
+        treatment: 'Ajustar la ración diaria a ___ g. Nuevo control de peso en ___ semanas.'
+      },
+      dermatology: {
+        label: 'Dermatológico',
+        reason: 'Consulta dermatológica',
+        diagnosis: 'Lesiones en ___. Diagnóstico presuntivo: ___.',
+        treatment: 'Tratamiento tópico: ___. Control en ___ días.'
+      }
+    }
   },
 
   clients: {
@@ -192,7 +227,20 @@ export default {
     resetNote: 'Se generará una contraseña temporal nueva para {name} y la actual dejará de funcionar. Al ingresar, la aplicación le pedirá elegir una propia.',
     resetConfirm: 'Restablecer contraseña',
     resetDone: 'Contraseña restablecida para {name}',
-    privacy: 'VetPass no guarda ni muestra la contraseña de los clientes: solo puede reemplazarse por una temporal.'
+    privacy: 'VetPass no guarda ni muestra la contraseña de los clientes: solo puede reemplazarse por una temporal.',
+    printInvitation: 'Imprimir invitación',
+    invitationNote: 'Entrega también la invitación impresa: lleva el código QR de descarga y el usuario, no la contraseña.'
+  },
+
+  // Invitación impresa para el dueño (US19).
+  invitation: {
+    title: '{name}, tu mascota ya tiene su cartilla digital',
+    lead: '{clinic} registra sus vacunas y atenciones en VetPass. Consúltalas desde tu celular.',
+    qrAlt: 'Código QR para descargar la aplicación VetPass',
+    download: 'Escanea el código con tu celular Android y descarga la aplicación.',
+    user: 'Ingresa con tu usuario:',
+    password: 'Usa la contraseña temporal que te dio la clínica. La aplicación te pedirá elegir una propia.',
+    footer: 'Esta tarjeta no contiene tu contraseña. Si la olvidas, la clínica puede darte una nueva.'
   },
 
   status: {

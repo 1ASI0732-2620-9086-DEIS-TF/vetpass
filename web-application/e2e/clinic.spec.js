@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { signIn, today, freshDni, createClientWithPet, row } from './support';
+import { API, signIn, today, freshDni, createClientWithPet, clientInExp01, staffHeaders, row } from './support';
 
 test.beforeEach(async ({ page }) => signIn(page));
 
@@ -102,6 +102,66 @@ test('da acceso a la app móvil y restablece la contraseña', async ({ page, req
   expect(second).toHaveLength(12);
   expect(second).not.toBe(first);
 });
+
+test('en la condición experimental de EXP01 ofrece la invitación impresa, sin la contraseña', async ({ page, request }) => {
+  const client = await clientInExp01(request, 'treatment');
+  await page.goto('/clientes');
+
+  await row(page, client.fullName).getByRole('button', { name: 'Dar acceso' }).click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  const password = await page.locator('.password__value').innerText();
+
+  await expect(page.getByRole('button', { name: 'Imprimir invitación' })).toBeVisible();
+  const invitation = page.locator('.vp-invitation');
+  await expect(invitation).toContainText(client.email);
+  await expect(invitation).not.toContainText(password);
+  await expect(invitation.locator('img')).toHaveAttribute('src', /^data:image\/png/);
+});
+
+test('en la condición de control de EXP01 no ofrece la invitación', async ({ page, request }) => {
+  const client = await clientInExp01(request, 'control');
+  await page.goto('/clientes');
+
+  await row(page, client.fullName).getByRole('button', { name: 'Dar acceso' }).click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+
+  await expect(page.locator('.password__value')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Imprimir invitación' })).toHaveCount(0);
+});
+
+test('las plantillas de motivos frecuentes completan la atención y se pueden editar', async ({ page, request }) => {
+  const { pet } = await createClientWithPet(request, { pet: 'Toby', birthDate: today(-2).iso });
+  const templates = page.getByRole('region', { name: 'Motivos frecuentes' });
+
+  // EXP03 alterna las condiciones en cada atención guardada: si la primera es
+  // de control, la siguiente ofrece las plantillas.
+  if (await openVisitForm(page, pet.id) === 'control') {
+    await expect(templates).toHaveCount(0);
+    await page.locator('#a-reason').fill('Consulta general');
+    await page.locator('#a-diagnosis').fill('Paciente sano');
+    await page.getByRole('button', { name: 'Guardar atención' }).click();
+    await expect(page).toHaveURL(new RegExp(`/pacientes/${pet.id}$`));
+    await openVisitForm(page, pet.id);
+  }
+
+  await templates.getByRole('button', { name: 'Control anual' }).click();
+  await expect(page.locator('#a-reason')).toHaveValue('Control anual');
+  await page.locator('#a-diagnosis').fill('Paciente sano. Condición corporal 5/9.');
+  await page.getByRole('button', { name: 'Guardar atención' }).click();
+  await expect(page).toHaveURL(new RegExp(`/pacientes/${pet.id}$`));
+
+  const visits = await (await request.get(`${API}/pets/${pet.id}/visits`, { headers: await staffHeaders(request) })).json();
+  expect(visits[0]).toMatchObject({ reason: 'Control anual', diagnosis: 'Paciente sano. Condición corporal 5/9.' });
+});
+
+/** Abre el formulario de nueva atención y devuelve la condición de EXP03 con que empieza el usuario. */
+async function openVisitForm(page, petId) {
+  const assigned = page.waitForResponse((response) => response.url().includes('/experiments/EXP03/assignment'));
+  await page.goto(`/pacientes/${petId}/atenciones/nueva`);
+  const { condition } = await (await assigned).json();
+  await expect(page.locator('#a-reason')).toBeVisible();
+  return condition;
+}
 
 test('cambia el idioma a inglés', async ({ page }) => {
   await page.getByRole('button', { name: 'EN', exact: true }).click();

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { API, signIn, today, freshDni, createClientWithPet, clientInExp01, staffHeaders, row } from './support';
+import { API, signIn, today, freshDni, createClientWithPet, clientInExp01, staffHeaders, row, evidence } from './support';
 
 test.beforeEach(async ({ page }) => signIn(page));
 
@@ -116,6 +116,13 @@ test('en la condición experimental de EXP01 ofrece la invitación impresa, sin 
   await expect(invitation).toContainText(client.email);
   await expect(invitation).not.toContainText(password);
   await expect(invitation.locator('img')).toHaveAttribute('src', /^data:image\/png/);
+  await evidence(page, '8.3.3.3-us19-dar-acceso');
+
+  // Lo que sale en el papel: solo la tarjeta.
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => document.body.classList.add('vp-printing'));
+  await expect(invitation).toBeVisible();
+  await evidence(page, '8.3.3.3-us19-invitacion-impresa');
 });
 
 test('en la condición de control de EXP01 no ofrece la invitación', async ({ page, request }) => {
@@ -146,6 +153,7 @@ test('las plantillas de motivos frecuentes completan la atención y se pueden ed
 
   await templates.getByRole('button', { name: 'Control anual' }).click();
   await expect(page.locator('#a-reason')).toHaveValue('Control anual');
+  await evidence(page, '8.3.3.3-us22-plantillas');
   await page.locator('#a-diagnosis').fill('Paciente sano. Condición corporal 5/9.');
   await page.getByRole('button', { name: 'Guardar atención' }).click();
   await expect(page).toHaveURL(new RegExp(`/pacientes/${pet.id}$`));

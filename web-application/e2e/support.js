@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 export const API = process.env.VETPASS_API_URL ?? 'http://127.0.0.1:5199/api/v1';
 export const STAFF = {
@@ -67,3 +67,12 @@ export async function createClientWithPet(request, { pet, birthDate, email = nul
 }
 
 export const row = (page, text) => page.locator('.p-datatable-tbody tr', { hasText: text }).first();
+
+/**
+ * Adjunta una captura al reporte de Playwright. El CI publica el reporte como
+ * artefacto: son las evidencias de la sección 8.3.3 del informe, tomadas del
+ * sistema completo funcionando.
+ */
+export async function evidence(page, name) {
+  await test.info().attach(name, { body: await page.screenshot(), contentType: 'image/png' });
+}

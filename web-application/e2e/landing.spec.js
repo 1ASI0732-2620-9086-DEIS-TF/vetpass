@@ -25,3 +25,44 @@ test('cambia el idioma a inglés', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'The vaccination card that never gets lost' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', /^en/);
 });
+
+test.describe('EXP05: prueba A/B del título (US23)', () => {
+  const conVariante = (page, variante) =>
+    page.addInitScript((v) => localStorage.setItem('vetpass.exp05', v), variante);
+
+  test('la condición experimental muestra el título para clínicas, también en inglés', async ({ page }) => {
+    await conVariante(page, 'treatment');
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { level: 1 }))
+      .toHaveText('Los antecedentes de cada paciente, en segundos y sin buscar en cuadernos');
+    await page.getByRole('button', { name: 'EN', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Every patient');
+  });
+
+  test('la visita conserva su condición al volver', async ({ page }) => {
+    const titulo = await page.getByRole('heading', { level: 1 }).innerText();
+    const variante = await page.evaluate(() => localStorage.getItem('vetpass.exp05'));
+
+    await page.reload();
+
+    expect(['control', 'treatment']).toContain(variante);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(titulo);
+  });
+
+  test('registra la visita y el clic en «Solicitar una demostración» con su variante', async ({ page }) => {
+    await conVariante(page, 'control');
+    const evento = (nombre) => page.waitForRequest((request) =>
+      request.url().endsWith('/events') && request.postDataJSON()?.name === nombre);
+
+    const visita = evento('landing_viewed');
+    await page.goto('/');
+    expect((await visita).postDataJSON()).toMatchObject({ properties: { variant: 'control' } });
+
+    const clic = evento('landing_cta_clicked');
+    await page.locator('.hero').getByRole('link', { name: 'Solicitar una demostración' }).click();
+    const enviado = (await clic).postDataJSON();
+    expect(enviado).toMatchObject({ properties: { variant: 'control' } });
+    expect(enviado.visitorId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});

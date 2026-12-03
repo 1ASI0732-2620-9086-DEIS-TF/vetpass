@@ -12,7 +12,7 @@ public class ExperimentationTests(ApiFixture fixture) : ApiTest(fixture)
     {
         var events = new List<UsageEvent>();
         await Api.WithDatabaseAsync(async db =>
-            events = await db.UsageEvents.Where(e => e.Name == name).OrderBy(e => e.ReceivedAt).ToListAsync(Ct));
+            events = await db.UsageEvents.Where(e => e.Name == name).ToListAsync(Ct));
         return events;
     }
 
@@ -122,7 +122,6 @@ public class ExperimentationTests(ApiFixture fixture) : ApiTest(fixture)
             new { email = "jorge.aliaga@correo.com", fullName = "Jorge Aliaga", clientId = jorge }, cancellationToken: Ct));
         var temporary = created.GetProperty("temporaryPassword").GetString()!;
         await Api.SignInAsync("jorge.aliaga@correo.com", temporary);
-        Api.Clock.Advance(TimeSpan.FromMinutes(1));
         await Api.SignInAsync("jorge.aliaga@correo.com", temporary);
 
         var access = (await EventsAsync("owner_access_created")).ShouldHaveSingleItem();
@@ -131,8 +130,9 @@ public class ExperimentationTests(ApiFixture fixture) : ApiTest(fixture)
             .ShouldBe(assigned.GetProperty("condition").GetString());
 
         var signIns = (await EventsAsync("owner_signed_in")).Where(e => e.Subject == Pseudonym.ForOwner(jorge));
+        // El reloj de la prueba está detenido: el orden lo verifica la prueba unitaria.
         signIns.Select(e => JsonElement.Parse(e.Properties).GetProperty("firstTime").GetBoolean())
-            .ShouldBe([true, false]);
+            .ShouldBe([true, false], ignoreOrder: true);
     }
 
     [Fact]

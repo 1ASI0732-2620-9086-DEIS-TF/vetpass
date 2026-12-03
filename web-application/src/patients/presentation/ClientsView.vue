@@ -9,6 +9,10 @@
  * Si el dueño olvida su contraseña, la clínica no puede verla —no se guarda
  * en ningún sitio legible—: la reemplaza por una temporal nueva, que el
  * dueño cambia por una propia al ingresar (US18).
+ *
+ * Al dar acceso, el cliente se sortea en EXP01: en la condición experimental
+ * la clínica entrega además una invitación impresa con el código QR de
+ * descarga (US19).
  */
 import { computed, ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -24,9 +28,13 @@ import { patientsApi } from '../infrastructure/patients.api';
 import { authenticationApi } from '../../iam/infrastructure/authentication.api';
 import { problemOf } from '../../shared/infrastructure/http';
 import { formatPhone, formatDocument } from '../../shared/i18n';
+import { useAuthStore } from '../../iam/application/auth.store';
+import { EXPERIMENTS, TREATMENT, conditionOf, track } from '../../experimentation/application/experiments';
+import OwnerInvitation from './OwnerInvitation.vue';
 
 const { t } = useI18n();
 const toast = useToast();
+const auth = useAuthStore();
 
 const clients = ref([]);
 const loading = ref(true);
@@ -40,6 +48,12 @@ const sending = ref(false);
 const error = ref('');
 const password = ref('');
 const copied = ref(false);
+// Condición de EXP01 del cliente del diálogo, o null si no participa.
+const invitationCondition = ref(null);
+const invitation = ref(null);
+
+const offersInvitation = computed(() =>
+  mode.value === 'create' && Boolean(password.value) && invitationCondition.value === TREATMENT);
 
 const note = computed(() => t(mode.value === 'create' ? 'clients.dialogNote' : 'clients.resetNote', {
   name: selectedClient.value?.fullName ?? ''
@@ -66,7 +80,20 @@ function openDialog(client, inMode = 'create') {
   password.value = '';
   error.value = '';
   copied.value = false;
+  invitationCondition.value = null;
   dialogOpen.value = true;
+
+  if (inMode === 'create') drawInvitation(client);
+}
+
+// El diálogo se abre sin esperar a la API; la condición llega después. Si en
+// tanto se abrió el diálogo de otro cliente, la respuesta se descarta.
+async function drawInvitation(client) {
+  const condition = await conditionOf(EXPERIMENTS.activationInvitation, client.id);
+  if (selectedClient.value?.id !== client.id) return;
+
+  invitationCondition.value = condition;
+  track('access_dialog_opened', { variant: condition });
 }
 
 async function createAccess() {
@@ -232,6 +259,23 @@ async function copy() {
           />
         </div>
         <p class="vp-caption vp-muted email-account">{{ email }}</p>
+
+        <div v-if="offersInvitation" class="invitation">
+          <p class="vp-small vp-muted">{{ t('clients.invitationNote') }}</p>
+          <Button
+            :label="t('clients.printInvitation')"
+            icon="pi pi-print"
+            size="small"
+            outlined
+            @click="invitation.print()"
+          />
+          <OwnerInvitation
+            ref="invitation"
+            :email="email"
+            :owner-name="selectedClient.fullName"
+            :clinic-name="auth.user?.clinicName ?? ''"
+          />
+        </div>
       </template>
 
       <template #footer>
@@ -276,4 +320,9 @@ async function copy() {
   color: var(--vp-primary-800);
 }
 .email-account { margin-top: var(--vp-space-2); }
+.invitation {
+  display: grid; gap: var(--vp-space-2); justify-items: start;
+  margin-top: var(--vp-space-3); padding-top: var(--vp-space-3);
+  border-top: 1px solid var(--vp-neutral-200);
+}
 </style>

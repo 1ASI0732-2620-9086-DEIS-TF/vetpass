@@ -104,3 +104,10 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Impresión de la invitación al dueño (US19): solo la tarjeta sale en papel. */
+.vp-print-only { display: none; }
+@media print {
+  body.vp-printing > :not(.vp-print-only) { display: none !important; }
+  body.vp-printing > .vp-print-only { display: block; }
+}

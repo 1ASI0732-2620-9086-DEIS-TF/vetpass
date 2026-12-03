@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 export const API = process.env.VETPASS_API_URL ?? 'http://127.0.0.1:5199/api/v1';
 export const STAFF = {
@@ -27,10 +27,32 @@ export async function signIn(page) {
   await expect(page.getByRole('heading', { name: 'Pacientes' })).toBeVisible();
 }
 
+/** Cabeceras con la sesión del personal, para preparar o revisar datos por la API. */
+export async function staffHeaders(request) {
+  const session = await (await request.post(`${API}/authentication/sign-in`, { data: STAFF })).json();
+  return { Authorization: `Bearer ${session.accessToken}` };
+}
+
+/**
+ * Un cliente nuevo, con correo, sorteado en la condición pedida de EXP01. El
+ * sorteo es un hash del cliente: se crean clientes hasta que uno cae en ella
+ * (la mitad lo hace, de modo que bastan pocos intentos).
+ */
+export async function clientInExp01(request, condition) {
+  const headers = await staffHeaders(request);
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const { client } = await createClientWithPet(request, { email: `client.${freshDni()}@vetpass.test` });
+    const assignment = await (await request.post(`${API}/experiments/EXP01/assignment`, {
+      headers, data: { clientId: client.id }
+    })).json();
+    if (assignment.condition === condition) return client;
+  }
+  throw new Error(`Ningún cliente cayó en la condición ${condition} de EXP01.`);
+}
+
 /** Prepara datos por la API: un cliente nuevo y, si se pide, su mascota. */
 export async function createClientWithPet(request, { pet, birthDate, email = null } = {}) {
-  const session = await (await request.post(`${API}/authentication/sign-in`, { data: STAFF })).json();
-  const headers = { Authorization: `Bearer ${session.accessToken}` };
+  const headers = await staffHeaders(request);
   const name = `Cliente ${freshDni()}`;
 
   const client = await (await request.post(`${API}/clients`, {
@@ -45,3 +67,12 @@ export async function createClientWithPet(request, { pet, birthDate, email = nul
 }
 
 export const row = (page, text) => page.locator('.p-datatable-tbody tr', { hasText: text }).first();
+
+/**
+ * Adjunta una captura al reporte de Playwright. El CI publica el reporte como
+ * artefacto: son las evidencias de la sección 8.3.3 del informe, tomadas del
+ * sistema completo funcionando.
+ */
+export async function evidence(page, name) {
+  await test.info().attach(name, { body: await page.screenshot(), contentType: 'image/png' });
+}

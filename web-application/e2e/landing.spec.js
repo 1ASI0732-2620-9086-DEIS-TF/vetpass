@@ -36,6 +36,8 @@ test.describe('EXP05: prueba A/B del título (US23)', () => {
 
     await expect(page.getByRole('heading', { level: 1 }))
       .toHaveText('Los antecedentes de cada paciente, en segundos y sin buscar en cuadernos');
+    // Evidencia de la sección 8.3.3.2 del informe, publicada en el reporte de Playwright.
+    await test.info().attach('8.3.3.2-us23-titulo-clinicas', { body: await page.screenshot(), contentType: 'image/png' });
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Every patient');
   });

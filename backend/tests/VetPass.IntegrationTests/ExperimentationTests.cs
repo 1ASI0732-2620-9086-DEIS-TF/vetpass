@@ -46,7 +46,7 @@ public class ExperimentationTests(ApiFixture fixture) : ApiTest(fixture)
         viewed.Subject.ShouldBe(Pseudonym.ForOwner(me.GetProperty("clientId").GetGuid()));
         viewed.ClinicId.ShouldBe(me.GetProperty("clinicId").GetGuid());
         viewed.Properties.ShouldNotContain("valeria");
-        JsonDocument.Parse(viewed.Properties).RootElement.GetProperty("variant").GetString().ShouldBe("control");
+        JsonElement.Parse(viewed.Properties).GetProperty("variant").GetString().ShouldBe("control");
     }
 
     [Fact]
@@ -127,11 +127,11 @@ public class ExperimentationTests(ApiFixture fixture) : ApiTest(fixture)
 
         var access = (await EventsAsync("owner_access_created")).ShouldHaveSingleItem();
         access.Subject.ShouldBe(Pseudonym.ForOwner(jorge));
-        JsonDocument.Parse(access.Properties).RootElement.GetProperty("variant").GetString()
+        JsonElement.Parse(access.Properties).GetProperty("variant").GetString()
             .ShouldBe(assigned.GetProperty("condition").GetString());
 
         var signIns = (await EventsAsync("owner_signed_in")).Where(e => e.Subject == Pseudonym.ForOwner(jorge));
-        signIns.Select(e => JsonDocument.Parse(e.Properties).RootElement.GetProperty("firstTime").GetBoolean())
+        signIns.Select(e => JsonElement.Parse(e.Properties).GetProperty("firstTime").GetBoolean())
             .ShouldBe([true, false]);
     }
 

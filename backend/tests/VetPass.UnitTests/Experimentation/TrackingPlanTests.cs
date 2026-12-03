@@ -101,7 +101,7 @@ public class TrackingPlanTests
     public void EveryEventOfThePlan_BelongsToOneProduct() =>
         TrackingPlan.All.Select(e => e.Name).ShouldBe(
         [
-            "landing_cta_clicked", "access_dialog_opened", "owner_access_created", "owner_signed_in",
+            "landing_viewed", "landing_cta_clicked", "access_dialog_opened", "owner_access_created", "owner_signed_in",
             "visit_form_opened", "visit_saved", "app_opened", "card_viewed", "history_viewed", "next_dose_answered"
         ], ignoreOrder: true);
 }

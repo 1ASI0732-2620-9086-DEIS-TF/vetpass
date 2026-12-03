@@ -78,6 +78,7 @@ public sealed record TrackedEvent(string Name, Product Product, IReadOnlyDiction
 /// </summary>
 public static class TrackingPlan
 {
+    public const string LandingViewed = "landing_viewed";
     public const string LandingCtaClicked = "landing_cta_clicked";
     public const string AccessDialogOpened = "access_dialog_opened";
     public const string OwnerAccessCreated = "owner_access_created";
@@ -93,6 +94,9 @@ public static class TrackingPlan
 
     private static readonly Dictionary<string, TrackedEvent> Events = new TrackedEvent[]
     {
+        // Visitas por variante: el denominador de DBM07 en cada condición de EXP05,
+        // que Vercel Web Analytics no distingue.
+        new(LandingViewed, Product.Landing, Declare((Variant, PropertyKind.Variant))),
         new(LandingCtaClicked, Product.Landing, Declare((Variant, PropertyKind.Variant))),
         new(AccessDialogOpened, Product.Web, Declare((Variant, PropertyKind.Variant))),
         // La clínica del evento se guarda en su propia columna, no como propiedad.

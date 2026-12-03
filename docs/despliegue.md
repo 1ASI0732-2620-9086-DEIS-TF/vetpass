@@ -89,6 +89,7 @@ beta). La imagen se define en `backend/Dockerfile.vercel` y el servicio en
 | `Supabase__ServiceRoleKey` | Clave de servicio (secreta) |
 | `Database__AutoMigrate` | `false` |
 | `Cors__AllowedOrigins` | URL de la aplicación web; varias, separadas por comas |
+| `Experimentation__AssigningExperiments` | Experimentos que asignan condiciones, separados por comas. Sin la variable rige `appsettings.json` (`EXP01,EXP03`) |
 | `PORT` | `8080` |
 
 Los valores secretos nunca se escriben en el repositorio. En desarrollo viven

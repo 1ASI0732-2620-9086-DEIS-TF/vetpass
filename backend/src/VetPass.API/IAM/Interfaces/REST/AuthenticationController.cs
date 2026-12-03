@@ -2,6 +2,7 @@ using System.Net.Mime;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using VetPass.API.Experimentation.Application.Internal.CommandServices;
 using VetPass.API.IAM.Application.Internal.CommandServices;
 using VetPass.API.IAM.Application.Internal.QueryServices;
 using VetPass.API.IAM.Domain.Model.Commands;
@@ -29,6 +30,7 @@ public class AuthenticationController(
     AuthenticationCommandService commandService,
     UserProfileQueryService queryService,
     PatientsQueryService patientsQueryService,
+    ExperimentationCommandService experimentation,
     ICurrentUser currentUser) : ControllerBase
 {
     /// <summary>Opens a session with e-mail and password (TS01-E1, TS01-E2).</summary>
@@ -41,6 +43,10 @@ public class AuthenticationController(
     {
         var session = await commandService.SignInAsync(
             new SignInCommand(resource.Email, resource.Password), cancellationToken);
+
+        // Primera sesión del dueño: cierra el embudo de activación de EXP01 (DBM01).
+        if (session.Profile is { Role: Role.PetOwner, ClientId: { } clientId })
+            await experimentation.RecordOwnerSignedInAsync(clientId, session.Profile.ClinicId, cancellationToken);
 
         return Ok(AuthenticatedSessionResourceFromEntityAssembler.ToResource(session));
     }
@@ -117,6 +123,8 @@ public class AuthenticationController(
         var account = await commandService.CreateAccountAsync(
             new CreateAccountCommand(resource.Email, resource.FullName, Role.PetOwner, clinicId, resource.ClientId),
             cancellationToken);
+
+        await experimentation.RecordOwnerAccessCreatedAsync(resource.ClientId, clinicId, cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created,
             CreatedAccountResourceFromEntityAssembler.ToResource(account));

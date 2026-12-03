@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using VetPass.API.Experimentation.Domain.Model.Aggregates;
+using VetPass.API.Experimentation.Domain.Model.ValueObjects;
 using VetPass.API.IAM.Domain.Model.Aggregates;
 using VetPass.API.MedicalRecords.Domain.Model.Aggregates;
 using VetPass.API.MedicalRecords.Domain.Model.Entities;
@@ -32,6 +34,8 @@ public class VetPassDbContext(DbContextOptions<VetPassDbContext> options) : DbCo
     public DbSet<Visit> Visits => Set<Visit>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
     public DbSet<PrescriptionItem> PrescriptionItems => Set<PrescriptionItem>();
+    public DbSet<UsageEvent> UsageEvents => Set<UsageEvent>();
+    public DbSet<ExperimentAssignment> ExperimentAssignments => Set<ExperimentAssignment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,6 +46,7 @@ public class VetPassDbContext(DbContextOptions<VetPassDbContext> options) : DbCo
         ConfigurePatients(modelBuilder);
         ConfigureVaccination(modelBuilder);
         ConfigureMedicalRecords(modelBuilder);
+        ConfigureExperimentation(modelBuilder);
     }
 
     private static void ConfigureIdentityAndAccess(ModelBuilder builder)
@@ -230,6 +235,48 @@ public class VetPassDbContext(DbContextOptions<VetPassDbContext> options) : DbCo
             item.Property(i => i.Medication).HasColumnName("medication").HasMaxLength(160).IsRequired();
             item.Property(i => i.Dosage).HasColumnName("dosage").HasMaxLength(240).IsRequired();
             item.Property(i => i.Duration).HasColumnName("duration").HasMaxLength(120).IsRequired();
+        });
+    }
+
+    private static void ConfigureExperimentation(ModelBuilder builder)
+    {
+        // Los eventos y las asignaciones no tienen claves foráneas hacia el resto
+        // del modelo: identifican a la persona por su seudónimo, no por su perfil
+        // ni su cliente (sección 8.2.8 del informe).
+        builder.Entity<UsageEvent>(usageEvent =>
+        {
+            usageEvent.ToTable("usage_events");
+            usageEvent.HasKey(e => e.Id);
+            usageEvent.Property(e => e.Id).HasColumnName("id");
+            usageEvent.Property(e => e.Name).HasColumnName("name").HasMaxLength(40).IsRequired();
+            usageEvent.Property(e => e.Product).HasColumnName("product")
+                .HasConversion<string>().HasMaxLength(10).IsRequired();
+            usageEvent.Property(e => e.Subject).HasColumnName("subject")
+                .HasConversion(p => p.Value, value => Pseudonym.FromValue(value))
+                .HasMaxLength(Pseudonym.Length).IsRequired();
+            usageEvent.Property(e => e.ClinicId).HasColumnName("clinic_id");
+            usageEvent.Property(e => e.OccurredAt).HasColumnName("occurred_at").IsRequired();
+            usageEvent.Property(e => e.ReceivedAt).HasColumnName("received_at").IsRequired();
+            usageEvent.Property(e => e.Properties).HasColumnName("properties").HasColumnType("jsonb").IsRequired();
+            // Las métricas se calculan por evento y período, y por persona.
+            usageEvent.HasIndex(e => new { e.Name, e.OccurredAt });
+            usageEvent.HasIndex(e => new { e.Name, e.Subject });
+        });
+
+        builder.Entity<ExperimentAssignment>(assignment =>
+        {
+            assignment.ToTable("experiment_assignments");
+            assignment.HasKey(a => a.Id);
+            assignment.Property(a => a.Id).HasColumnName("id");
+            assignment.Property(a => a.ExperimentKey).HasColumnName("experiment_key").HasMaxLength(10).IsRequired();
+            assignment.Property(a => a.Subject).HasColumnName("subject")
+                .HasConversion(p => p.Value, value => Pseudonym.FromValue(value))
+                .HasMaxLength(Pseudonym.Length).IsRequired();
+            assignment.Property(a => a.Condition).HasColumnName("condition")
+                .HasConversion<string>().HasMaxLength(10).IsRequired();
+            assignment.Property(a => a.AssignedAt).HasColumnName("assigned_at").IsRequired();
+            // Una persona, una condición por experimento (TS06-E1).
+            assignment.HasIndex(a => new { a.ExperimentKey, a.Subject }).IsUnique();
         });
     }
 }

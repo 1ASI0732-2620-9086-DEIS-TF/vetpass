@@ -171,7 +171,7 @@ SELECT count(*) AS pares,
        percentile_cont(0.5) WITHIN GROUP (ORDER BY experimental) AS mediana_experimental,
        round(avg(diferencia), 2) AS diferencia_media,
        round(stddev_samp(diferencia), 2) AS desviacion_diferencias,
-       round(avg(diferencia) / nullif(stddev_samp(diferencia) / sqrt(count(*)), 0), 3) AS t
+       round(avg(diferencia) / nullif(stddev_samp(diferencia) / sqrt(count(*)::numeric), 0), 3) AS t
 FROM pares;
 
 

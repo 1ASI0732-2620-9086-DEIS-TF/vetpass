@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => page.goto('/'));
+test.beforeEach(async ({ page }, testInfo) => {
+  // Los títulos de estas pruebas son los de la condición de control de EXP05,
+  // que se sortea en cada navegador: se fija, salvo en la prueba del sorteo.
+  if (!testInfo.tags.includes('@sorteo')) {
+    await page.addInitScript(() => localStorage.setItem('vetpass.exp05', 'control'));
+  }
+  await page.goto('/');
+});
 
 test('presenta la propuesta de valor (US01)', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'La cartilla de vacunación que no se pierde' })).toBeVisible();
@@ -42,7 +49,7 @@ test.describe('EXP05: prueba A/B del título (US23)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Every patient');
   });
 
-  test('la visita conserva su condición al volver', async ({ page }) => {
+  test('la visita conserva su condición al volver', { tag: '@sorteo' }, async ({ page }) => {
     const titulo = await page.getByRole('heading', { level: 1 }).innerText();
     const variante = await page.evaluate(() => localStorage.getItem('vetpass.exp05'));
 
